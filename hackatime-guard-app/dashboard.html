@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en" data-theme="neon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heartbeat Guard - Hackatime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens copied from hackatime app/assets/tailwind/application.css (neon = app default, midnight = "standard" red) */
+html[data-theme="neon"]{--darker:#050505;--dark:#101312;--primary:#d7ff6a;--on-primary:#13160d;--secondary:#a4b0aa;--muted:#8f9b95;
+ --surface:#111514;--s100:#171c1a;--s200:#202826;--s300:#2b3532;--content:#e8eee9;--info:#6fd7ff;--success:#7dfc6a;--warning:#ffd166;--danger:#ff4d6d;--input:#050505}
+html[data-theme="midnight"]{--darker:#121217;--dark:#17171d;--primary:#ec3750;--on-primary:#fff;--secondary:#8492a6;--muted:#8492a6;
+ --surface:#17171d;--s100:#1e1e24;--s200:#252429;--s300:#333238;--content:#f5f5f5;--info:#5bc0de;--success:#33d6a6;--warning:#f1c40f;--danger:#ec3750;--input:#121217}
+*{box-sizing:border-box;margin:0}
+html,body{font-family:"Spline Sans Variable","Spline Sans",-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;
+ background:var(--surface);color:var(--content);-webkit-font-smoothing:antialiased;overflow-x:hidden;color-scheme:dark}
+main{max-width:1280px;margin:0 auto;padding:20px 20px 96px}
+.muted{color:var(--muted)} .primary{color:var(--primary)} .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;font-size:13px}
+.brand{font-weight:700;letter-spacing:-.01em}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--s200);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--secondary);background:var(--s100);cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--success);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+h1{font-size:clamp(1.6rem,3.2vw,2.3rem);font-weight:700;margin:6px 0 16px;letter-spacing:-.02em}
+.flavor{font-style:italic;font-size:14px;color:var(--muted)}
+.grid{display:grid;gap:16px}
+.card{background:color-mix(in srgb,var(--dark) 50%,transparent);border:1px solid var(--s200);border-radius:12px;padding:24px;min-width:0}
+.card h3{font-size:18px;font-weight:600;margin-bottom:16px;color:color-mix(in srgb,var(--content) 90%,transparent)}
+.filters{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:8px}
+@media(min-width:640px){.filters{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1280px){.filters{grid-template-columns:repeat(6,1fr)}}
+.sel{position:relative}
+.sel>button,.sel>select,.sel input[type=date]{width:100%;text-align:left;background:var(--input);color:var(--content);border:1px solid var(--s200);border-radius:8px;padding:9px 12px;font:inherit;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.sel>button:hover{border-color:var(--s300)}
+.sel .lab{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--secondary);margin-bottom:4px}
+.panel{position:absolute;z-index:20;top:100%;left:0;right:0;margin-top:4px;background:var(--s100);border:1px solid var(--s300);border-radius:8px;max-height:260px;overflow:auto;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.panel label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer}
+.panel label:hover{background:var(--s200)}
+.panel .empty{padding:8px;color:var(--muted);font-size:13px}
+.range{display:flex;gap:6px;margin-top:6px}
+.stats{grid-template-columns:repeat(2,1fr)}
+@media(min-width:768px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1280px){.stats{grid-template-columns:repeat(6,1fr)}}
+.stat{border:1px solid var(--s200);background:color-mix(in srgb,var(--s100) 30%,transparent);border-radius:12px;padding:16px;transition:border-color .2s}
+.stat:hover{border-color:var(--s300)}
+.stat.hl{background:color-mix(in srgb,var(--primary) 10%,transparent);border-color:color-mix(in srgb,var(--primary) 30%,transparent)}
+.stat .l{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:color-mix(in srgb,var(--secondary) 80%,transparent);margin-bottom:8px}
+.stat .v{font-size:20px;font-weight:700;word-break:break-word}.stat .v.sm{font-size:17px}
+.stat .s{font-size:13px;opacity:.7;color:var(--secondary);margin-top:4px}
+.stats4{grid-template-columns:repeat(2,1fr)}@media(min-width:768px){.stats4{grid-template-columns:repeat(4,1fr)}}
+.two{grid-template-columns:1fr}@media(min-width:1024px){.two{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}}
+/* horizontal bar list */
+.bars{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow:auto;padding-right:8px}
+.brow{display:flex;align-items:center;gap:16px}
+.brow .n{width:33%;text-align:right;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .t{flex:1}.brow .b{background:var(--primary);color:var(--on-primary);border-radius:6px;height:24px;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;font-size:12px;white-space:nowrap}
+/* pie */
+.pie{display:flex;flex-direction:column;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:12px;font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--secondary)}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tip{position:fixed;pointer-events:none;z-index:50;background:var(--s100);border:1px solid var(--s300);padding:6px 10px;border-radius:8px;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.4);display:none}
+svg text{fill:var(--muted);font-size:11px}
+
+/* lag + tables */
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--s200)}th{color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.kv>div{border:1px solid var(--s200);border-radius:10px;padding:10px 12px}.kv .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.kv .v{font-size:18px;font-weight:700;margin-top:2px}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:28px;border-top:1px solid var(--s200);padding-top:14px}
+.empty-state{padding:60px 20px;text-align:center;color:var(--muted)}
+.sk{opacity:.5}
+
+.btn{background:var(--input);color:var(--content);border:1px solid var(--s300);border-radius:8px;padding:7px 12px;font:inherit;font-size:12px;cursor:pointer}
+.btn:hover{border-color:var(--primary)}
+.seg{display:inline-flex;border:1px solid var(--s300);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;color:var(--secondary);border:0;padding:7px 12px;font:inherit;font-size:12px;cursor:pointer}
+.seg button.on{background:var(--primary);color:var(--on-primary);font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kv5{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:900px){.kv5{grid-template-columns:repeat(5,1fr)}}
+.kv5>div,.kv4>div{border:1px solid var(--s200);border-radius:10px;padding:10px 12px}
+.kv4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:900px){.kv4{grid-template-columns:repeat(4,1fr)}}
+.kv5 .l,.kv4 .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.kv5 .v,.kv4 .v{font-size:20px;font-weight:700;margin-top:2px}.kv5 .s,.kv4 .s{font-size:11px;color:var(--muted);margin-top:2px}
+.bad{color:var(--danger)}.okc{color:var(--success)}.wr{color:var(--warning)}
+.hint{font-size:12px;color:var(--muted);line-height:1.6;margin-top:10px}
+td.num,th.num{text-align:right}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="brand"><span class="primary">●</span> Heartbeat Guard <span class="muted">· permanent local copy of your Hackatime heartbeats</span></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="pill" id="live"><span class="dot"></span><span id="liveText">live</span></span>
+      <span class="pill" id="themeBtn">theme</span>
+    </div>
+  </div>
+  <p class="flavor" id="flavor"></p>
+  <h1>Your Heartbeats, <span class="primary">Saved</span> Forever</h1>
+
+  <div id="app"><div class="empty-state">Loading…</div></div>
+
+  <p class="note">
+    Totals use Hackatime's own rule (from its open-source code): each heartbeat adds the gap since the previous one, capped at 2 minutes; the first adds nothing.
+    Everything stays on this computer (a database file in <span class="mono">~/.hackatime-guard</span>); the only outside connection is to Hackatime itself, with your own API key.
+  </p>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CHART_COLORS = ["#60a5fa","#f472b6","#fb923c","#facc15","#4ade80","#2dd4bf","#a78bfa","#f87171","#38bdf8","#e879f9","#34d399","#fbbf24","#818cf8","#fb7185","#22d3ee","#a3e635","#c084fc","#f97316","#14b8a6","#8b5cf6"];
+const FLAVORS = ["Every heartbeat is copied to your own computer the moment it is sent.","Your data stays on this machine.","Same maths as Hackatime, on your own screen."];
+$("#flavor").textContent = FLAVORS[Math.floor(Math.random() * FLAVORS.length)];
+
+// ---- utils (ports of app/javascript/utils.ts) ----
+const secondsToDisplay = s => { if (!s) return "0m"; const h = Math.floor(s/3600), m = Math.floor((s%3600)/60); return h > 0 ? (m > 0 ? `${h}h ${m}m` : `${h}h`) : `${m}m`; };
+const percentOf = (v, max) => !max ? 0 : Math.max(2, Math.round(v / max * 100));
+const logScale = (v, max) => { if (!v) return 0; const lin = v / max, log = Math.log(v + 1) / Math.log(max + 1); return 5 + 95 * (lin * .8 + log * .2); };
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : "";
+const fmtLag = s => s == null ? "—" : s < 60 ? `${s.toFixed(1)}s` : s < 3600 ? `${(s/60).toFixed(1)}m` : s < 86400 ? `${(s/3600).toFixed(1)}h` : `${(s/86400).toFixed(1)}d`;
+
+// ---- state ----
+const state = { msg: null, view: "merged", lineDay: "", dayCount: 14, interval: "30d", from: "", to: "", project: [], language: [], operating_system: [], editor: [], category: [], open: null };
+let data = null, theme = localStorage.getItem("guardTheme") || "neon";
+document.documentElement.dataset.theme = theme;
+$("#themeBtn").onclick = () => { theme = theme === "neon" ? "midnight" : "neon"; document.documentElement.dataset.theme = theme; localStorage.setItem("guardTheme", theme); };
+
+const query = () => {
+  const p = new URLSearchParams({ interval: state.interval, view: state.view, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
+  if (state.interval === "custom") { p.set("from", state.from); p.set("to", state.to); }
+  for (const k of ["project","language","operating_system","editor","category"]) if (state[k].length) p.set(k, state[k].join(","));
+  return p;
+};
+async function load(keepScroll = true) {
+  try {
+    const r = await fetch("/_guard/api/analysis?" + query());
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    if (!state.loadedOnce && j.heartbeat_count === 0 && j.counts.total > 0 && state.interval !== "3650d") { state.interval = "3650d"; return load(); }   // e.g. only an old export imported: show all time
+    state.loadedOnce = true;
+    data = j; render(); $("#liveText").textContent = "live · " + new Date().toLocaleTimeString();
+  } catch (e) { $("#liveText").textContent = "offline"; if (!data) $("#app").innerHTML = `<div class="empty-state">Could not load data: ${esc(e.message)}</div>`; }
+}
+
+// ---- components ----
+function multiSelect(label, key, values, selected) {
+  const open = state.open === key;
+  return `<div class="sel"><div class="lab">${label}</div>
+    <button data-ms="${key}">${selected.length ? selected.length + " selected" : "All"}<span>▾</span></button>
+    ${open ? `<div class="panel">${values.length ? values.map(v => `<label><input type="checkbox" data-opt="${key}" value="${esc(v)}" ${selected.includes(v) ? "checked" : ""}>${esc(v)}</label>`).join("") : '<div class="empty">No options</div>'}</div>` : ""}</div>`;
+}
+function intervalSelect() {
+  const opts = [["today","Today"],["7d","Last 7 days"],["30d","Last 30 days"],["90d","Last 90 days"],["3650d","All time"],["custom","Custom range"]];
+  return `<div class="sel"><div class="lab">Interval</div><select id="interval">${opts.map(([v,l]) => `<option value="${v}" ${state.interval===v?"selected":""}>${l}</option>`).join("")}</select>
+    ${state.interval === "custom" ? `<div class="range"><input type="date" id="from" value="${state.from}"><input type="date" id="to" value="${state.to}"></div>` : ""}</div>`;
+}
+const statCard = (label, value, hl, sub) => `<div class="stat ${hl ? "hl" : ""}"><div class="l">${label}</div><div class="v ${String(value).length > 15 ? "sm" : ""}">${esc(value || "—")}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</div>`;
+
+function barList(title, entries, log) {
+  if (!entries.length) return "";
+  const max = Math.max(...entries.map(e => e[1]), 1);
+  return `<div class="card"><h3>${title}</h3><div class="bars">${entries.map(([n, s]) => {
+    const w = Math.max(log ? logScale(s, max) : percentOf(s, max), 15);
+    return `<div class="brow"><div class="n" title="${esc(n)}">${esc(n)}</div><div class="t"><div class="b" style="width:${w}%"><span class="mono">${secondsToDisplay(s)}</span></div></div></div>`;
+  }).join("")}</div></div>`;
+}
+
+function pie(title, stats, id) {
+  const entries = Object.entries(stats); if (!entries.length) return "";
+  const total = entries.reduce((a, [, v]) => a + v, 0), R = 110, C = 150;
+  let a0 = -Math.PI / 2;
+  const arcs = entries.map(([name, v], i) => {
+    const a1 = a0 + v / total * Math.PI * 2, large = a1 - a0 > Math.PI ? 1 : 0, col = CHART_COLORS[i % CHART_COLORS.length];
+    const p = entries.length === 1 ? `M ${C} ${C-R} A ${R} ${R} 0 1 1 ${C-.01} ${C-R} Z`
+      : `M ${C} ${C} L ${C + R*Math.cos(a0)} ${C + R*Math.sin(a0)} A ${R} ${R} 0 ${large} 1 ${C + R*Math.cos(a1)} ${C + R*Math.sin(a1)} Z`;
+    a0 = a1;
+    return `<path d="${p}" fill="${col}" stroke="var(--dark)" stroke-width="1" data-tip="${esc(name)} · ${secondsToDisplay(v)} (${Math.round(v/total*100)}%)"></path>`;
+  }).join("");
+  const legend = entries.map(([n], i) => `<span><i style="background:${CHART_COLORS[i % CHART_COLORS.length]}"></i>${esc(n)}</span>`).join("");
+  return `<div class="card"><h3>${title}</h3><div class="pie"><svg viewBox="0 0 300 300" width="260" height="260">${arcs}</svg><div class="legend">${legend}</div></div></div>`;
+}
+
+function timeline(weekly) {
+  const weeks = Object.keys(weekly); if (!weeks.length) return "";
+  const totals = {}; weeks.forEach(w => Object.entries(weekly[w]).forEach(([p, s]) => totals[p] = (totals[p] || 0) + s));
+  const top = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 6).map(e => e[0]);
+  const W = 900, H = 240, L = 62, B = 28, bw = Math.min(70, (W - L) / weeks.length - 10);
+  const maxW = Math.max(...weeks.map(w => Object.values(weekly[w]).reduce((a, b) => a + b, 0)), 1);
+  let out = `<line x1="${L}" y1="${H-B}" x2="${W}" y2="${H-B}" stroke="var(--s300)"/>`;
+  [0, .5, 1].forEach(f => out += `<text x="${L-6}" y="${(H-B) - f*(H-B-12) + 4}" text-anchor="end">${secondsToDisplay(maxW*f)}</text>`);
+  weeks.forEach((w, i) => {
+    const x = L + 12 + i * ((W - L - 12) / weeks.length); let y = H - B;
+    [...top, "__other"].forEach((p, pi) => {
+      const s = p === "__other" ? Object.entries(weekly[w]).filter(([k]) => !top.includes(k)).reduce((a, [, v]) => a + v, 0) : (weekly[w][p] || 0);
+      if (!s) return; const h = s / maxW * (H - B - 12); y -= h;
+      out += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="3" fill="${p === "__other" ? "var(--s300)" : CHART_COLORS[pi]}" data-tip="${esc(p === "__other" ? "Other" : p)} · ${secondsToDisplay(s)} (week of ${w})"></rect>`;
+    });
+    out += `<text x="${x + bw/2}" y="${H-10}" text-anchor="middle">${w.slice(5)}</text>`;
+  });
+  const legend = top.map((p, i) => `<span><i style="background:${CHART_COLORS[i]}"></i>${esc(p)}</span>`).join("");
+  return `<div class="card span2"><h3>Project Timeline <span class="muted" style="font-size:12px;font-weight:400">(weekly, Mondays)</span></h3><svg viewBox="0 0 ${W} ${H}" width="100%">${out}</svg><div class="legend">${legend}</div></div>`;
+}
+
+function rhythm(slots, tz) {
+  const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], LEFT = 64, TOP = 26, CELL = 17, STEP = 22;
+  const all = []; DAYS.forEach((d, di) => { for (let h = 0; h < 24; h++) all.push([d, h, slots[`${di+1}-${h}`] || 0]); });
+  const pos = all.map(x => x[2]).filter(Boolean).sort((a, b) => a - b), mx = Math.max(...all.map(x => x[2]), 0);
+  const ceil = pos[Math.round((pos.length - 1) * .9)] || mx;
+  const hl = h => h === 0 ? "12a" : h === 12 ? "12p" : `${h % 12}${h < 12 ? "a" : "p"}`;
+  let out = ""; for (let h = 0; h < 24; h += 2) out += `<text x="${LEFT + h*STEP + CELL/2}" y="14" text-anchor="middle">${hl(h)}</text>`;
+  DAYS.forEach((d, i) => out += `<text x="${LEFT-8}" y="${TOP + i*STEP + 13}" text-anchor="end">${d.slice(0,3)}</text>`);
+  all.forEach(([d, h, s]) => {
+    const di = DAYS.indexOf(d), op = s ? Math.max(.1, Math.min(1, s / (ceil || 1))) : .05;
+    out += `<rect x="${LEFT + h*STEP}" y="${TOP + di*STEP}" width="${CELL}" height="${CELL}" rx="4" fill="var(--primary)" fill-opacity="${op}" data-tip="${d} ${hl(h)} · ${secondsToDisplay(s)}"></rect>`;
+  });
+  return `<div class="card span2"><h3>Coding Rhythm <span class="muted" style="font-size:12px;font-weight:400">(${esc(tz)})</span></h3><svg viewBox="0 0 ${LEFT + 24*STEP} ${TOP + 7*STEP}" width="100%">${out}</svg></div>`;
+}
+
+function activity(daily) {
+  const days = Object.keys(daily); if (!days.length) return "";
+  const W = 900, H = 200, L = 62, B = 26, mx = Math.max(...Object.values(daily), 1), n = days.length, step = (W - L) / n, bw = Math.max(2, step - 3);
+  let out = `<line x1="${L}" y1="${H-B}" x2="${W}" y2="${H-B}" stroke="var(--s300)"/>`;
+  [0, .5, 1].forEach(f => out += `<text x="${L-6}" y="${(H-B) - f*(H-B-10) + 4}" text-anchor="end">${secondsToDisplay(mx*f)}</text>`);
+  days.forEach((d, i) => { const h = daily[d] / mx * (H - B - 10);
+    out += `<rect x="${L + i*step}" y="${H-B-h}" width="${bw}" height="${h}" rx="2" fill="var(--primary)" fill-opacity=".85" data-tip="${d} · ${secondsToDisplay(daily[d])}"></rect>`;
+    if (n <= 40 || i % Math.ceil(n/12) === 0) out += `<text x="${L + i*step + bw/2}" y="${H-8}" text-anchor="middle">${d.slice(5)}</text>`; });
+  const vals = Object.values(daily), avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  return `<div class="card span2"><h3>Activity <span class="muted" style="font-size:12px;font-weight:400">· avg ${secondsToDisplay(avg)}/day</span></h3><svg viewBox="0 0 ${W} ${H}" width="100%">${out}</svg></div>`;
+}
+
+function categoryMeter(stats) {
+  const e = Object.entries(stats); if (!e.length) return "";
+  const tot = e.reduce((a, [, v]) => a + v, 0);
+  return `<div class="card"><h3>Category Mix</h3>
+    <div style="display:flex;height:22px;border-radius:8px;overflow:hidden;margin-bottom:14px">${e.map(([n, v], i) => `<div style="width:${v/tot*100}%;background:${CHART_COLORS[i % CHART_COLORS.length]}" data-tip="${esc(n)} · ${secondsToDisplay(v)}"></div>`).join("")}</div>
+    <div class="legend" style="justify-content:flex-start">${e.map(([n, v], i) => `<span><i style="background:${CHART_COLORS[i % CHART_COLORS.length]}"></i>${esc(cap(n))} ${Math.round(v/tot*100)}%</span>`).join("")}</div></div>`;
+}
+
+function lagCard(lag, batches, proxy) {
+  const mx = Math.max(...lag.hist.map(h => h.count), 1);
+  const hist = lag.hist.map(h => `<div class="brow"><div class="n" style="width:90px">${h.label}</div><div class="t">${h.count ? `<div class="b" style="width:${Math.max(h.count/mx*100, 8)}%;background:${h.label.startsWith(">") || h.label.startsWith("1-24") ? "var(--warning)" : "var(--primary)"}"><span class="mono">${h.count}</span></div>` : '<span class="mono muted" style="font-size:12px">0</span>'}</div></div>`).join("");
+  const rows = batches.slice(0, 8).map(b => `<tr><td>${new Date(b.received_at*1000).toLocaleTimeString()}</td><td>${b.size}</td><td>${b.status ?? "…"}</td><td>${b.ms ?? "—"} ms</td></tr>`).join("");
+  return `<div class="card span2"><h3>Delivery Lag <span class="muted" style="font-size:12px;font-weight:400">· time between a heartbeat happening and the proxy receiving it</span></h3>
+    ${lag.count ? `<div class="kv"><div><div class="l">Median lag</div><div class="v">${fmtLag(lag.median)}</div></div><div><div class="l">95th percentile</div><div class="v">${fmtLag(lag.p95)}</div></div><div><div class="l">Worst case</div><div class="v">${fmtLag(lag.max)}</div></div></div>
+    <div class="grid two"><div><div class="bars" style="max-height:none">${hist}</div></div>
+    <div><table><tr><th>Received</th><th>Size</th><th>Upstream</th><th>Took</th></tr>${rows || '<tr><td colspan=4 class="muted">No batches yet</td></tr>'}</table></div></div>`
+    : `<p class="muted" style="font-size:13px;line-height:1.6">No lag data yet. Lag is only measurable for heartbeats that actually pass through the proxy${proxy.enabled ? "" : " (proxy is off in this view)"}; imported files have no arrival time.</p>`}</div>`;
+}
+
+
+
+// ---- tz helpers ----
+let _fmt = null, _fmtTz = null;
+function tzParts(ts) {
+  if (_fmtTz !== data.timezone) { _fmtTz = data.timezone; _fmt = new Intl.DateTimeFormat("en-CA", { timeZone: _fmtTz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }); }
+  const o = {}; _fmt.formatToParts(new Date(ts * 1000)).forEach(p => o[p.type] = p.value);
+  return { day: `${o.year}-${o.month}-${o.day}`, h: +o.hour, m: +o.minute };
+}
+const hhmm = sec => `${String(Math.floor(sec / 3600) % 24).padStart(2, "0")}:${String(Math.floor(sec % 3600 / 60)).padStart(2, "0")}`;
+const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString(undefined, { weekday: "short", day: "2-digit", month: "short", timeZone: "UTC" });
+const projColor = name => { const keys = Object.keys(data.project_durations); const i = keys.indexOf(name); return CHART_COLORS[(i < 0 ? keys.length : i) % CHART_COLORS.length]; };
+
+// ---- data sources & accuracy ----
+function sourcesCard(d) {
+  const r = d.reconcile, sb = r.statusbar;
+  const kv = (l, v, s, c) => `<div><div class="l">${l}</div><div class="v ${c || ""}">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
+  const delta = (a, b) => { const x = a - b; return x === 0 ? '<span class="okc">identical</span>' : `<span class="muted">${x > 0 ? "+" : "−"}${secondsToDisplay(Math.abs(x))}</span>`; };
+  const seg = [["merged", "Merged"], ["server", "Hackatime only"], ["local", "Guard copy only"]].map(([k, l]) => `<button data-view="${k}" class="${d.view === k ? "on" : ""}">${l}</button>`).join("");
+  const sync = r.last_sync ? "last server sync " + new Date(r.last_sync * 1000).toLocaleTimeString() : "never synced with Hackatime yet";
+  const origins = Object.entries(r.origins || {}).map(([k, v]) => `<span class="chip c-info">${esc(k)} ${v}</span>`).join(" ");
+  const todayRow = sb ? `<tr><td>Hackatime's own "today" figure</td><td class="num mono">${secondsToDisplay(sb.seconds)}</td><td class="num">${delta(r.guard_today, sb.seconds)} vs Guard today (${secondsToDisplay(r.guard_today)})</td></tr>` : "";
+  return `<div class="card"><h3>Data Sources &amp; Accuracy <span class="muted" style="font-size:12px;font-weight:400">· local copy vs what Hackatime's server holds</span></h3>
+    <div class="row" style="justify-content:space-between;margin-bottom:14px"><div class="seg">${seg}</div><div class="row"><span class="muted" style="font-size:12px">${sync}</span><button class="btn" id="syncBtn">Sync now</button></div></div>
+    <div class="kv5">${kv("Guard saw", r.local.toLocaleString(), "proxy + offline queue")}${kv("Hackatime has", r.server.toLocaleString(), r.server_synced ? "API + exports" : "not synced yet")}
+    ${kv("Confirmed on both", r.both.toLocaleString(), "same heartbeat, both sides", "okc")}
+    ${kv("Only in Guard", r.local_only.toLocaleString(), r.missing ? `${r.missing} not on Hackatime after 10+ min` : "usually just not synced yet")}
+    ${kv("Only on Hackatime", r.server_only.toLocaleString(), "before Guard, or another device")}</div>
+    <table><tr><th>Total time</th><th class="num">Value</th><th class="num">Compared with merged</th></tr>
+    <tr><td><b>Merged (best estimate)</b></td><td class="num mono"><b>${secondsToDisplay(r.merged_total)}</b></td><td class="num muted">exact local timestamps + Hackatime's fields</td></tr>
+    <tr><td>Guard local copy</td><td class="num mono">${secondsToDisplay(r.local_total)}</td><td class="num">${delta(r.local_total, r.merged_total)}</td></tr>
+    <tr><td>Hackatime server copy</td><td class="num mono">${r.server_synced ? secondsToDisplay(r.server_total) : "—"}</td><td class="num">${r.server_synced ? delta(r.server_total, r.merged_total) : '<span class="muted">sync first</span>'}</td></tr>${todayRow}</table>
+    <div class="row" style="margin-top:12px">${origins}${r.bdb_pending ? `<span class="chip c-warn">${r.bdb_pending} waiting in ~/.wakatime offline queue</span>` : ""}</div>
+    ${r.sync_error ? `<p class="hint wr">Last sync problem: ${esc(r.sync_error)}</p>` : ""}
+    <p class="hint">Same heartbeat seen on both sides is stored once (matched on file + time within 1 s). If Hackatime's total is lower than merged, some heartbeats never arrived or were rejected.</p></div>`;
+}
+
+// ---- lines per 10 minutes ----
+function linesCard(d) {
+  const L = d.lines10; if (!L.series.length) return `<div class="card span2"><h3>Lines per 10 minutes</h3><p class="muted" style="font-size:13px">No line-count data in this selection.</p></div>`;
+  const byDay = {}; L.series.forEach(([ts, a, r, s]) => { const p = tzParts(ts); (byDay[p.day] ||= []).push({ slot: Math.floor((p.h * 60 + p.m) / 10), a, r, s }); });
+  const days = Object.keys(byDay).sort(); if (!byDay[state.lineDay]) state.lineDay = days[days.length - 1];
+  const W = 900, H = 210, LM = 46, B = 26, slots = 144, bw = (W - LM) / slots;
+  const rows = byDay[state.lineDay], mx = Math.max(...rows.map(x => x.a), 10) * 1.15;
+  const y = v => H - B - v / mx * (H - B - 14);
+  let out = `<line x1="${LM}" y1="${H - B}" x2="${W}" y2="${H - B}" stroke="var(--s300)"/>`;
+  [0, .5, 1].forEach(f => out += `<text x="${LM - 6}" y="${y(mx * f) + 4}" text-anchor="end">${Math.round(mx * f)}</text>`);
+  for (let h = 0; h < 24; h += 3) out += `<text x="${LM + h * 6 * bw}" y="${H - 8}">${String(h).padStart(2, "0")}:00</text>`;
+  rows.forEach(x => { out += `<rect x="${LM + x.slot * bw + 1}" y="${y(x.a)}" width="${bw - 2}" height="${H - B - y(x.a)}" rx="2" fill="var(--primary)" data-tip="${hhmm(x.slot * 600)}–${hhmm(x.slot * 600 + 600)} · +${x.a} / −${x.r} lines · ${Math.round(x.s / 6) / 10} min active"></rect>`; });
+  const sel = `<select id="lineDay" class="btn">${days.slice().reverse().map(dd => `<option value="${dd}" ${dd === state.lineDay ? "selected" : ""}>${dayLabel(dd)}</option>`).join("")}</select>`;
+  const top = L.top.map(w => `<tr><td>${esc(w.label)}</td><td class="num mono">+${w.added}</td><td class="num mono muted">−${w.removed}</td><td class="num">${w.minutes}m</td><td>${esc(w.project)}</td><td class="mono" style="font-size:11px">${esc(w.file)}${w.estimated ? ` <span class="chip c-info">${w.estimated} est.</span>` : ""}</td></tr>`).join("");
+  return `<div class="card span2"><h3>Lines per 10 minutes <span class="muted" style="font-size:12px;font-weight:400">· how much code appeared in each 10-minute window</span></h3>
+    <div class="kv4"><div><div class="l">Peak window</div><div class="v">+${L.peak}</div><div class="s">lines in 10 min</div></div>
+    <div><div class="l">Typical active window</div><div class="v">+${Math.round(L.median)}</div><div class="s">median</div></div>
+    <div><div class="l">Total added</div><div class="v">+${L.total_added.toLocaleString()}</div></div>
+    <div><div class="l">Total removed</div><div class="v">−${L.total_removed.toLocaleString()}</div></div></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="muted" style="font-size:12px">Showing ${sel}</span><span class="muted" style="font-size:12px">source: ${esc(L.source)}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%">${out}</svg>
+    <h3 style="margin:18px 0 8px;font-size:15px">Busiest windows in this selection</h3>
+    <div style="overflow-x:auto"><table><tr><th>Window starts</th><th class="num">Added</th><th class="num">Removed</th><th class="num">Active</th><th>Project</th><th>Main file</th></tr>${top}</table></div>
+    <p class="hint">Hackatime heartbeats carry <b>line</b> counts only (the plugin's <span class="mono">human_line_changes</span>, plus the file's total length), never keystrokes or characters. "est." marks lines inferred from a jump in file length when the plugin sent no count.</p></div>`;
+}
+
+// ---- 24-hour day view ----
+function dayView(d) {
+  const all = Object.keys(d.day_spans); if (!all.length) return "";
+  const days = all.slice(-state.dayCount).reverse();
+  const LM = 96, TW = 730, RM = 74, RH = 26, W = LM + TW + RM, H = 28 + days.length * RH, hw = TW / 24;
+  let out = ""; for (let h = 0; h <= 24; h += 3) out += `<text x="${LM + h * hw}" y="12" text-anchor="middle">${String(h % 24).padStart(2, "0")}:00</text>`;
+  days.forEach((day, i) => { const y = 22 + i * RH, mins = d.hour_minutes[day] || [], tot = (d.daily[day] || 0);
+    out += `<text x="${LM - 10}" y="${y + 15}" text-anchor="end" >${dayLabel(day)}</text>`;
+    for (let h = 0; h < 24; h++) { const m = mins[h] || 0;
+      out += `<rect x="${LM + h * hw + .5}" y="${y}" width="${hw - 1}" height="${RH - 4}" rx="3" fill="var(--primary)" fill-opacity="${m ? .08 + m / 60 * .3 : .04}" data-tip="${dayLabel(day)} ${String(h).padStart(2, "0")}:00–${String(h + 1).padStart(2, "0")}:00 · ${Math.round(m)} min active"></rect>`; }
+    (d.day_spans[day] || []).forEach(([a, b, proj]) => { const x = LM + a / 86400 * TW, w = Math.max(2, (b - a) / 86400 * TW);
+      out += `<rect x="${x}" y="${y + 4}" width="${w}" height="${RH - 12}" rx="3" fill="${projColor(proj)}" data-tip="${hhmm(a)}–${hhmm(b)} · ${secondsToDisplay(b - a)} · ${esc(proj)}"></rect>`; });
+    out += `<text x="${LM + TW + 10}" y="${y + 15}" style="fill:var(--content)">${secondsToDisplay(tot)}</text>`; });
+  const legend = Object.keys(d.project_durations).slice(0, 8).map(p => `<span><i style="background:${projColor(p)}"></i>${esc(p)}</span>`).join("");
+  const sel = `<select id="dayCount" class="btn">${[7, 14, 30].map(n => `<option value="${n}" ${state.dayCount === n ? "selected" : ""}>last ${n} days</option>`).join("")}</select>`;
+  return `<div class="card span2"><h3>24-hour day view <span class="muted" style="font-size:12px;font-weight:400">· when you coded, hour by hour (${esc(d.timezone)})</span></h3>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="muted" style="font-size:12px">Coloured bars = actual sessions (hover for start–end). Shaded hour cells = minutes active in that hour.</span>${sel}</div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%">${out}</svg><div class="legend" style="justify-content:flex-start">${legend}</div></div>`;
+}
+
+
+// ---- setup card ----
+async function api(path, opts = {}) {
+  const r = await fetch(path, { method: "POST", headers: { "X-Guard": "1", ...(opts.headers || {}) }, body: opts.body });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+function setupCard(d) {
+  const s = d.setup, needs = !s.proxy_enabled || d.counts.total === 0;
+  const chip = (on, a, b) => `<span class="chip ${on ? "c-info" : "c-warn"}">${on ? a : b}</span>`;
+  const msg = state.msg ? `<p class="hint ${state.msg.kind === "bad" ? "wr" : "okc"}" style="font-size:13px">${esc(state.msg.text)}</p>` : "";
+  const noCfg = !s.cfg_exists || !s.api_key ? `<p class="hint wr">Hackatime isn't set up on this computer yet (no ~/.wakatime.cfg with an API key). Install the Hackatime plugin for your editor first.</p>` : "";
+  const loginNote = s.platform === "darwin" ? "macOS starts it at your next login." : s.platform.startsWith("win") ? "Windows starts it at your next sign-in." : "Starts at your next login.";
+  return `<details class="card" ${needs || state.msg ? "open" : ""} style="margin-bottom:16px"><summary style="cursor:pointer;list-style:none"><h3 style="display:inline">Setup</h3>
+    <span class="muted" style="font-size:12px;margin-left:8px">${chip(s.proxy_enabled, "copying is ON", "copying is OFF")} ${chip(s.autostart, "starts at login", "manual start")} · ${d.counts.total.toLocaleString()} heartbeats saved</span></summary>
+    <div class="grid" style="margin-top:14px;gap:14px">
+      <div class="row" style="justify-content:space-between"><div><b>1 · Copy heartbeats as they happen</b><div class="hint" style="margin-top:2px">Points your Hackatime plugin at Guard, which saves a copy and forwards everything unchanged. Your original setting is backed up and restored when you turn it off.</div></div>
+        <button class="btn" data-act="${s.proxy_enabled ? "disable" : "enable"}">${s.proxy_enabled ? "Turn off" : "Turn on"}</button></div>
+      ${noCfg}
+      <div class="row" style="justify-content:space-between" id="dropzone"><div><b>2 · Import your previous heartbeats</b><div class="hint" style="margin-top:2px">On the Hackatime website open Settings → Imports &amp; Exports, download your heartbeats export (a .zip or .json), then choose it here or drop it on this row. Safe to repeat: duplicates are ignored.</div></div>
+        <div><input type="file" id="importFile" accept=".zip,.json,.bdb" style="display:none"><button class="btn" data-act="pick">Choose export file…</button></div></div>
+      <div class="row" style="justify-content:space-between"><div><b>3 · Start automatically at login</b><div class="hint" style="margin-top:2px">So copying never stops when you restart. ${loginNote}</div></div>
+        <button class="btn" data-act="${s.autostart ? "autostart_off" : "autostart_on"}">${s.autostart ? "Turn off" : "Turn on"}</button></div>
+      <div class="row" style="justify-content:space-between"><div><b>Quit Guard</b><div class="hint" style="margin-top:2px">Stops copying until you open it again. Your saved data stays.</div></div><button class="btn" data-act="quit">Quit</button></div>
+      ${msg}<p class="hint">Data folder: <span class="mono">${esc(s.data_dir)}</span> · version ${esc(s.version)}</p></div></details>`;
+}
+async function doImport(file) {
+  state.msg = { kind: "ok", text: `Importing ${file.name}… this can take a few seconds for big files.` }; render();
+  try { const j = await api("/_guard/api/import", { headers: { "X-Filename": file.name }, body: file });
+    state.msg = { kind: "ok", text: `Read ${j.read.toLocaleString()} heartbeats · ${j.new.toLocaleString()} new · ${j.total.toLocaleString()} saved in total.` }; await load();
+  } catch (e) { state.msg = { kind: "bad", text: "Import failed: " + e.message }; render(); }
+}
+async function setupAct(act) {
+  try {
+    if (act === "quit") { if (!confirm("Quit Guard? Copying stops until you open it again.")) return; await api("/_guard/api/quit"); $("#app").innerHTML = '<div class="empty-state">Guard has stopped. You can close this tab. Open Hackatime Guard again any time.</div>'; return; }
+    await api("/_guard/api/setup/" + act); state.msg = null; await load();
+  } catch (e) { state.msg = { kind: "bad", text: e.message }; render(); }
+}
+
+function render() {
+  const d = data, o = d.options, keep = document.activeElement && document.activeElement.id;
+  const stats = [["Total Time", secondsToDisplay(d.total_time), true], ["Top Project", d.top.project || "None"], ["Top Language", d.top.language || "Unknown"],
+    ["Top OS", d.top.operating_system || "Unknown"], ["Top Editor", d.top.editor || "Unknown"], ["Top Category", cap(d.top.category) || "Unknown"]];
+  const extra = [["Heartbeats", d.heartbeat_count.toLocaleString()], ["Longest Session", secondsToDisplay(d.spans.longest)], ["Median Lag", fmtLag(d.lag.median)], ["Sessions", d.spans.count.toLocaleString()]];
+  const html = `
+  ${setupCard(d)}
+  <div class="filters">${intervalSelect()}${multiSelect("Project","project",o.project,state.project)}${multiSelect("Language","language",o.language,state.language)}${multiSelect("OS","operating_system",o.operating_system,state.operating_system)}${multiSelect("Editor","editor",o.editor,state.editor)}${multiSelect("Category","category",o.category,state.category)}</div>
+  ${d.heartbeat_count === 0 ? `<div class="card empty-state" style="margin-top:16px">No heartbeats in this selection yet.<br>Use the Setup card above: turn on copying and code for a minute, or import your Hackatime export.</div>` : `
+  <div class="grid" style="margin-top:16px">
+    ${sourcesCard(d)}
+    <div class="grid stats">${stats.map(s => statCard(s[0], s[1], s[2])).join("")}</div>
+    <div class="grid stats4">${extra.map(s => statCard(s[0], s[1])).join("")}</div>
+    <div class="grid two">
+      ${dayView(d)}${linesCard(d)}
+      ${Object.keys(d.project_durations).length > 1 ? `<div>${barList("Project Durations", Object.entries(d.project_durations), true)}</div>` : ""}
+      ${pie("Languages", d.language_stats)}${pie("Editors", d.editor_stats)}${pie("Operating Systems", d.operating_system_stats)}
+      ${timeline(d.weekly)}${rhythm(d.slots, d.timezone)}${activity(d.daily)}${categoryMeter(d.category_stats)}
+      ${lagCard(d.lag, d.batches, { enabled: d.setup.proxy_enabled })}
+    </div></div>`}`;
+  $("#app").innerHTML = html;
+  if (keep) { const el = document.getElementById(keep); if (el) el.focus(); }
+}
+
+// ---- events ----
+document.addEventListener("click", e => {
+  const act = e.target.closest("[data-act]");
+  if (act) { if (act.dataset.act === "pick") { $("#importFile").click(); } else { setupAct(act.dataset.act); } return; }
+  const vb = e.target.closest("[data-view]");
+  if (vb) { state.view = vb.dataset.view; load(); return; }
+  if (e.target.id === "syncBtn") { e.target.textContent = "Syncing…"; api("/_guard/api/sync").then(() => setTimeout(load, 3500)); return; }
+  const ms = e.target.closest("[data-ms]");
+  if (ms) { state.open = state.open === ms.dataset.ms ? null : ms.dataset.ms; render(); return; }
+  if (!e.target.closest(".panel") && state.open) { state.open = null; render(); }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "importFile" && t.files[0]) { doImport(t.files[0]); return; }
+  if (t.id === "lineDay") { state.lineDay = t.value; render(); return; }
+  if (t.id === "dayCount") { state.dayCount = +t.value; render(); return; }
+  if (t.id === "interval") { state.interval = t.value; if (t.value === "custom") { const today = new Date().toISOString().slice(0,10); state.from ||= today; state.to ||= today; } load(); }
+  else if (t.id === "from" || t.id === "to") { state[t.id] = t.value; load(); }
+  else if (t.dataset.opt) { const k = t.dataset.opt, s = new Set(state[k]); t.checked ? s.add(t.value) : s.delete(t.value); state[k] = [...s]; load(); }
+});
+document.addEventListener("dragover", e => { if (e.target.closest("#dropzone")) e.preventDefault(); });
+document.addEventListener("drop", e => { if (e.target.closest("#dropzone") && e.dataTransfer.files[0]) { e.preventDefault(); doImport(e.dataTransfer.files[0]); } });
+const tip = $("#tip");
+document.addEventListener("pointermove", e => {
+  const t = e.target.closest("[data-tip]");
+  if (!t) { tip.style.display = "none"; return; }
+  tip.textContent = t.dataset.tip; tip.style.display = "block";
+  tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = Math.min(e.clientY + 12, innerHeight - 40) + "px";
+});
+load(); setInterval(() => { if (!state.open) load(); }, 15000);
+</script>
+</body>
+</html>

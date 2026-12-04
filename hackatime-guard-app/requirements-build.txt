@@ -1,0 +1,4 @@
+pyinstaller>=6.6
+certifi
+tzdata
+Pillow
