@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hackatime Guard – your coding time, your backup</title>
+<meta name="description" content="An independent desktop companion that keeps a local copy of your Hackatime heartbeats.">
+<style>
+:root{--bg:#050505;--s1:#111514;--s2:#202826;--tx:#f2f5f3;--mu:#8f9b95;--pr:#d7ff6a;--on:#13160d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}img{max-width:100%;display:block}
+nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:28px;padding:14px 6vw;font-size:14px;transition:.3s}
+nav.on{background:#050505cc;backdrop-filter:blur(14px);border-bottom:1px solid var(--s2)}
+nav b{font-size:16px;margin-right:auto}nav b i{color:var(--pr);font-style:normal}nav a.l{color:var(--mu)}nav a.l:hover{color:var(--tx)}
+.btn{display:inline-block;background:var(--pr);color:var(--on);font-weight:600;padding:12px 24px;border-radius:999px;transition:.2s}
+.btn:hover{transform:scale(1.04)}.btn.g{background:transparent;color:var(--tx);border:1px solid #fff3}.sm{padding:7px 16px;font-size:14px}
+section{padding:120px 6vw;max-width:1200px;margin:auto}
+h1{font-size:clamp(2.6rem,7.5vw,6rem);line-height:1.02;letter-spacing:-.04em;font-weight:700}
+h2{font-size:clamp(2rem,4.6vw,3.6rem);line-height:1.08;letter-spacing:-.03em;margin-bottom:16px}
+h1 em,h2 em{color:var(--pr);font-style:normal}.mu{color:var(--mu)}
+.hero{min-height:100vh;text-align:center;padding-top:140px;max-width:none;overflow:hidden}
+.hero p{max-width:620px;margin:22px auto 30px;font-size:21px;color:var(--mu)}.hero .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.dev{width:min(1100px,92vw);margin:70px auto 0;border:1px solid #fff2;border-radius:18px;overflow:hidden;box-shadow:0 40px 120px #d7ff6a22;will-change:transform}
+.dev i{display:block;height:30px;background:var(--s1);border-bottom:1px solid var(--s2);background-image:radial-gradient(circle,#ff5f57 4px,transparent 5px),radial-gradient(circle,#febc2e 4px,transparent 5px),radial-gradient(circle,#28c840 4px,transparent 5px);background-size:20px 30px;background-repeat:no-repeat;background-position:14px 0,34px 0,54px 0}
+.pin{height:320vh;max-width:none;padding:0}.stick{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1.5fr;gap:4vw;align-items:center;padding:0 6vw;max-width:1400px;margin:auto}
+.txt{position:relative;height:260px}.txt div{position:absolute;inset:0;opacity:0;transform:translateY(30px);transition:.6s}.txt div.on{opacity:1;transform:none}
+.txt h3{font-size:clamp(1.8rem,3.4vw,2.8rem);line-height:1.1;letter-spacing:-.03em;margin-bottom:12px}.txt p{color:var(--mu);font-size:19px}
+.shots{position:relative;aspect-ratio:1.55;border:1px solid #fff2;border-radius:16px;overflow:hidden;background:var(--s1)}
+.shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transform:scale(1.06);transition:.7s}.shots img.on{opacity:1;transform:none}
+.dots{display:flex;gap:8px;margin-top:24px}.dots span{width:34px;height:4px;border-radius:2px;background:var(--s2);transition:.4s}.dots span.on{background:var(--pr)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:40px}
+.card{background:var(--s1);border:1px solid var(--s2);border-radius:20px;padding:28px}.card h4{font-size:20px;margin:6px 0}.card p{color:var(--mu);font-size:15px}.card .e{font-size:28px}
+.rv.reveal{opacity:0;transform:translateY(46px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}.rv.reveal.in{opacity:1;transform:none}
+.dl .card{text-align:center;padding:36px 24px}.dl .card.me{border-color:var(--pr);box-shadow:0 0 0 1px var(--pr),0 20px 60px #d7ff6a1a}
+.dl .card .btn{margin-top:18px}.dl small{display:block;color:var(--mu);margin-top:12px;font-size:13px}
+.step{display:grid;grid-template-columns:64px 1fr;gap:6px 22px;margin:60px 0}.step .n{width:56px;height:56px;border-radius:50%;background:var(--pr);color:var(--on);font:700 22px/56px sans-serif;text-align:center}
+.step h4{font-size:24px;letter-spacing:-.02em}.step p{color:var(--mu)}.step figure{grid-column:2;margin-top:14px}
+.step img,.ph{border:1px solid var(--s2);border-radius:14px;width:100%}.ph{padding:46px 20px;text-align:center;border-style:dashed;color:var(--mu);font-size:14px}
+code{background:var(--s2);padding:2px 8px;border-radius:6px;font-size:.9em}
+details{border-bottom:1px solid var(--s2);padding:18px 0}summary{cursor:pointer;font-weight:600;font-size:19px}details p{color:var(--mu);margin-top:10px}
+footer{text-align:center;color:var(--mu);font-size:14px;padding:60px 6vw 80px;border-top:1px solid var(--s2)}
+@media(max-width:820px){nav a.l{display:none}.stick{grid-template-columns:1fr;align-content:center;gap:24px}.txt{height:200px}.pin{height:360vh}section{padding:90px 6vw}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.rv{opacity:1;transform:none}.pin{height:auto}.stick{position:static;height:auto;padding:60px 6vw}.txt{height:auto}.txt div{position:static;opacity:1;transform:none;margin-bottom:24px}.shots{display:none}}
+
+:root{--hc:#ec3750}section[id]{scroll-margin-top:90px}h3 em{color:var(--pr);font-style:normal}.eyebrow{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--hc);font-weight:700;margin-bottom:18px}.club img{height:auto}.club{flex-shrink:0}nav{gap:20px}nav b{white-space:nowrap}.part{margin-top:54px;color:var(--pr);font-size:20px}.step .btn{margin-top:14px}.route{margin-top:12px}.route a,.notice a,footer a:not(.footerclub){color:var(--pr);text-decoration:underline;text-underline-offset:3px}figcaption{font-size:13px;color:var(--mu);margin-top:8px}.notice{margin-top:36px;padding:22px;border:1px solid var(--s2);border-left:3px solid var(--hc);border-radius:12px;background:var(--s1)}.notice p{color:var(--mu);margin-top:8px}.hash{display:grid;gap:8px;margin-top:16px}.hash code{overflow-wrap:anywhere;word-break:break-all;display:block;user-select:all}details code{overflow-wrap:anywhere}.support .card{padding:clamp(24px,5vw,60px);border-top:3px solid var(--hc)}.support p{max-width:700px;font-size:17px}.links{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}.footerclub{display:inline-block;margin-bottom:18px}footer p{margin:8px 0}a:focus-visible,summary:focus-visible{outline:2px solid var(--pr);outline-offset:5px}.step p{overflow-wrap:anywhere}.step figure{min-width:0} @media(max-width:520px){nav{gap:10px;padding:12px 4vw}nav b{font-size:14px}.club img{width:48px}nav .btn{padding:7px 11px}.step{grid-template-columns:40px minmax(0,1fr);gap:8px 14px;margin:36px 0}.step .n{width:40px;height:40px;font:700 18px/40px sans-serif}.step h4{font-size:20px}.step figure{grid-column:1/-1}.hero{padding-top:115px}.txt{height:245px}.grid{grid-template-columns:minmax(0,1fr)}.notice{padding:16px}}
+@media(prefers-reduced-motion:reduce){.rv.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav id="nav"><b><a href="#home">Hackatime <i>Guard</i></a></b><a class="club" href="https://hackclub.com/" aria-label="Hack Club"><img src="https://assets.hackclub.com/flag-standalone.svg" alt="Hack Club" width="72"></a><a class="l" href="#features">Features</a><a class="l" href="#download">Download</a><a class="l" href="#tutorial">Tutorial</a><a class="l" href="#faq">FAQ</a><a class="l" href="#support">Help</a><a class="btn sm" href="#download">Download</a></nav>
+
+<section class="hero" id="home">
+  <div class="eyebrow rv">An independent Hack Club community project</div><h1 class="rv">Your heartbeats.<br><em>Backed up locally.</em></h1>
+  <p class="rv">A free app that keeps a local copy of your Hackatime coding activity on your computer, with a dashboard for viewing and comparing your stats.</p>
+  <div class="row rv"><a class="btn dlbtn" href="#download">Download</a><a class="btn g" href="#tutorial">How to import your data</a></div>
+  <div class="dev" id="dev"><i></i><img src="img/hero.webp" alt="Hackatime Guard dashboard" width="1800" height="1191"></div>
+</section>
+
+<section class="pin" id="features"><div class="stick">
+  <div><div class="txt" id="txt">
+    <div class="on"><h3>See every <em>hour</em> you coded.</h3><p>A 24-hour view for each day: real sessions, start to finish, with the minutes in every hour shaded in.</p></div>
+    <div><h3>Lines, <em>10 minutes</em> at a time.</h3><p>How much code appeared in each 10-minute window, per day, with your busiest windows listed.</p></div>
+    <div><h3>Make a <em>local backup</em>.</h3><p>Turn on copying, import your old heartbeats and start at login. All from buttons, no Terminal.</p></div>
+  </div><div class="dots" id="dots"><span class="on"></span><span></span><span></span></div></div>
+  <div class="shots" id="shots"><img class="on" src="img/day.webp" alt="24-hour view"><img src="img/lines.webp" alt="Lines per 10 minutes"><img src="img/setup_open.webp" alt="Setup card" style="object-fit:contain;background:#050505"></div>
+</div></section>
+
+<section>
+  <h2 class="rv">Everything stays <em>yours</em>.</h2>
+  <div class="grid">
+    <div class="card rv"><div class="e">💾</div><h4>Local backups</h4><p>While copying is enabled and Guard is running, heartbeats are saved locally. Seven daily backups are kept.</p></div>
+    <div class="card rv"><div class="e">🔒</div><h4>Private</h4><p>No extra account or cloud storage. Guard forwards activity to Hackatime using your existing configuration.</p></div>
+    <div class="card rv"><div class="e">⚖️</div><h4>Same maths</h4><p>Totals use Hackatime's own rule: the gap between heartbeats, capped at 2 minutes. Checked against a real export to within seconds.</p></div>
+    <div class="card rv"><div class="e">🔁</div><h4>Cross-checked</h4><p>Your copy is matched heartbeat by heartbeat with what Hackatime's server holds, so you can see what arrived.</p></div>
+  </div>
+</section>
+
+<section class="dl" id="download">
+  <h2 class="rv">Download <em>Hackatime Guard</em>.</h2><p class="mu rv">Free. Pick your computer.</p>
+  <div class="grid">
+    <div class="card rv" data-os="mac"><div class="e">💻</div><h4>macOS</h4><p>Apple-silicon Macs</p><a class="btn" id="d-mac" href="https://github.com/itzdeep2/Hackatime-Guard/releases/latest/download/HackatimeGuard.dmg">Download .dmg</a><small>Open the .dmg and drag the app to Applications.</small></div>
+    <div class="card rv" data-os="win"><div class="e">🪟</div><h4>Windows</h4><p>Windows 10 and 11</p><a class="btn" id="d-win" href="https://github.com/itzdeep2/Hackatime-Guard/releases/latest/download/HackatimeGuard.exe">Download .exe</a><small>Double-click the file. No install needed.</small></div>
+    <div class="card rv" data-os="other"><div class="e">🐧</div><h4>Linux / other</h4><p>Source code · Python 3.9+</p><a class="btn" id="d-src" href="https://github.com/itzdeep2/Hackatime-Guard">Get the source</a><small>From <code>hackatime-guard-app</code>, run <code>python3 guard.py</code>. Linux is not a verified packaged release.</small></div>
+  </div>
+  <div class="notice" role="note"><strong>Before opening the app</strong><p>The current macOS and Windows downloads are unsigned; the macOS app is not notarized. Your system may show a security warning. Keep your security settings enabled, review the source, and verify the download. If your system blocks it, contact me for help or wait for a signed release.</p><p><a href="https://github.com/itzdeep2/Hackatime-Guard/releases/tag/V1">View V1 release</a> · <a href="#support">Get help</a></p></div>
+  <details><summary>Verify V1 file fingerprints (SHA-256)</summary><p>These fingerprints are reported by GitHub for the V1 release. They verify the exact files, not publisher identity or software safety. For a newer release, use that release's fingerprints instead.</p><div class="hash"><b>Windows · HackatimeGuard.exe</b><code>3a45d63ff8d6a8809465cd62c2e9d263da8c58a2a50fb7c1643bb59a284c2d8b</code><b>macOS · HackatimeGuard.dmg</b><code>da216d2d9dbedac411227bd12871d0ec75e0e13a653da1b9498979952debcc6d</code></div><p>Windows PowerShell: <code>Get-FileHash -Algorithm SHA256 .\HackatimeGuard.exe</code></p><p>macOS Terminal: <code>shasum -a 256 HackatimeGuard.dmg</code></p><p>Run the command in the folder containing your downloaded file and compare the complete hash.</p></details>
+</section>
+
+<section id="tutorial">
+  <h2 class="rv">Bring your <em>old heartbeats</em>.</h2><p class="mu rv">Export your coding history from Hackatime, then import it into the desktop app. Your export never needs to be uploaded to this website.</p>
+  <h3 class="part rv">Part 1 · Export from Hackatime</h3>
+  <div class="step rv"><div class="n">1</div><div><h4>Open your export settings</h4><p>Sign in to Hackatime and open the Imports &amp; Exports page directly:</p><a class="btn sm" href="https://hackatime.hackclub.com/my/settings/imports_exports" target="_blank" rel="noopener noreferrer">Open Imports &amp; Exports ↗</a><p class="route">Or open the <a href="https://hackatime.hackclub.com/">Hackatime dashboard</a> → Settings → Imports &amp; Exports.</p></div></div>
+  <div class="step rv"><div class="n">2</div><div><h4>Click Export all heartbeats</h4><p>Request an export of your full coding history. Hackatime will prepare the file and send you an email when it is ready.</p></div></div>
+  <div class="step rv"><div class="n">3</div><div><h4>Check your email</h4><p>Open the export email and download the file. Keep the original ZIP or JSON file; you do not need to extract the ZIP. If the email has not arrived, check your spam folder as well.</p></div></div>
+  <h3 class="part rv">Part 2 · Import into Hackatime Guard</h3>
+  <div class="step rv"><div class="n">4</div><div><h4>Open the desktop app</h4><p>Launch Hackatime Guard. In its browser dashboard, find the <b>Setup</b> section.</p></div></div>
+  <div class="step rv"><div class="n">5</div><div><h4>Choose export file…</h4><p>Under <b>Import your previous heartbeats</b>, click <b>Choose export file…</b> and select the file from your email. You can also drop it onto that row. Duplicate heartbeats are ignored, so repeating an import is safe.</p></div><figure><img src="img/setup_open.webp" alt="Guard Setup section showing the Choose export file button"><figcaption>The import option is the second row in Setup.</figcaption></figure></div>
+  <div class="step rv"><div class="n">6</div><div><h4>Enable ongoing backups</h4><p>Turn on <b>Copy heartbeats as they happen</b> and optionally <b>Start automatically at login</b>. Keep Guard running to back up new activity.</p></div></div>
+  <div class="step rv"><div class="n">✓</div><div><h4>You're done!</h4><p>Open your dashboard and select <b>All time</b> to view your imported history.</p></div></div>
+</section>
+
+<section id="faq" style="max-width:800px">
+  <h2 class="rv">Questions</h2>
+  <details class="rv"><summary>Will my data disappear if I close the app?</summary><p>No. It is stored in a database file in <code>.hackatime-guard</code> in your home folder, and only you can delete it.</p></details>
+  <details class="rv"><summary>Does it send my data anywhere?</summary><p>Guard forwards your coding activity to Hackatime and compares local records with the server. The static website does not receive your heartbeat files.</p></details>
+  <details class="rv"><summary>Does it change what Hackatime records?</summary><p>No. It forwards every heartbeat unchanged. It only adds a local copy.</p></details>
+  <details class="rv"><summary>How do I uninstall?</summary><p>In Setup, turn copying off to restore the original configuration, turn off automatic startup if enabled, and quit Guard before removing it.</p></details>
+</section>
+<section id="support" class="support"><div class="card rv"><div class="eyebrow">Need a hand?</div><h2>Talk to <em>the developer.</em></h2><p>Having trouble importing heartbeats, installing the app or spotting a bug? DM @itzdeep2 on the Hack Club Slack or open a GitHub issue. Please do not share your API key or private heartbeat export publicly.</p><div class="links"><a class="btn" href="https://hackclub.slack.com/team/U0A2SSMH456" target="_blank" rel="noopener noreferrer">Contact on Slack ↗</a><a class="btn g" href="https://github.com/itzdeep2/Hackatime-Guard/issues">Report a bug ↗</a></div><small class="mu">Hack Club Slack member ID: <code>U0A2SSMH456</code></small></div></section>
+<footer><a class="footerclub" href="https://hackclub.com/"><img src="https://assets.hackclub.com/flag-standalone.svg" width="88" alt="Hack Club"></a><p>Made by @itzdeep2 for the Hack Club community.</p><p>Independent project · not an official Hack Club product.</p><p><a href="https://github.com/itzdeep2/Hackatime-Guard" id="repo">Source on GitHub</a> · <a href="#support">Contact</a> · <a href="https://hackatime.hackclub.com/">Hackatime</a></p></footer>
+
+<noscript><style>.pin{height:auto}.stick{position:static;height:auto;padding:60px 6vw}.txt{height:auto}.txt div{position:static;opacity:1;transform:none;margin-bottom:24px}.shots{display:none}.dots{display:none}</style></noscript>
+<script>
+const REPO="itzdeep2/Hackatime-Guard";
+const rel=f=>`https://github.com/${REPO}/releases/latest/download/${f}`;
+document.getElementById("d-mac").href=rel("HackatimeGuard.dmg");
+document.getElementById("d-win").href=rel("HackatimeGuard.exe");
+document.getElementById("d-src").href=document.getElementById("repo").href=`https://github.com/${REPO}`;
+const ua=navigator.userAgent,os=/Mac/.test(ua)?"mac":/Win/.test(ua)?"win":"other";
+document.querySelector(`[data-os=${os}]`).classList.add("me");
+const nice={mac:"Download for macOS",win:"Download for Windows",other:"Download"}[os];
+document.querySelectorAll(".dlbtn").forEach(b=>{b.textContent=nice;if(os!=="other")b.href=rel(os==="mac"?"HackatimeGuard.dmg":"HackatimeGuard.exe")});
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.1});
+ document.querySelectorAll(".rv").forEach((el,i)=>{el.classList.add("reveal");el.style.transitionDelay=(i%4)*70+"ms";io.observe(el)});
+}
+const nav=document.getElementById("nav"),dev=document.getElementById("dev"),pin=document.querySelector(".pin"),
+ txt=[...document.querySelectorAll("#txt div")],shots=[...document.querySelectorAll("#shots img")],dots=[...document.querySelectorAll("#dots span")];
+let cur=0,tick=false;
+function frame(){tick=false;if(matchMedia("(prefers-reduced-motion: reduce)").matches){dev.style.transform="none";return;}const y=scrollY,vh=innerHeight;nav.classList.toggle("on",y>30);
+ const p=Math.min(1,y/(vh*.9));dev.style.transform=`translateY(${-p*40}px) scale(${.9+p*.1}) perspective(1400px) rotateX(${(1-p)*10}deg)`;
+ const r=pin.getBoundingClientRect(),t=Math.min(.999,Math.max(0,-r.top/(r.height-vh))),i=Math.floor(t*3);
+ if(i!==cur){cur=i;[txt,shots,dots].forEach(a=>a.forEach((el,k)=>el.classList.toggle("on",k===i)))}}
+addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});frame();
+</script>
+</body>
+</html>
