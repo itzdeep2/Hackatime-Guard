@@ -9,6 +9,8 @@
 
   A local companion for Hackatime that keeps a copy of your coding activity on your computer.
 
+  Website: (https://itzdeep2.github.io/Hackatime-Guard/)
+
   [Download](https://github.com/itzdeep2/Hackatime-Guard/releases/latest) · [Hackatime](https://hackatime.hackclub.com/) · [Contact](https://hackclub.slack.com/team/U0A2SSMH456) · [Report a Bug](https://github.com/itzdeep2/Hackatime-Guard/issues)
 
   ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
